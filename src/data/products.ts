@@ -161,7 +161,7 @@ export const products: Product[] = [
     icon: '/images/meditation-icon.png', accent: '#4f6d5a',
     platforms: ['Web', 'Android', 'Windows', 'macOS', 'Linux'],
     highlights: ['Guided box, 4-7-8 and coherent breathing', 'Silences your other devices', 'Hold-to-end, eyes-closed mode', 'Reminders that adapt, never nag'],
-    links: { open: 'https://thrishankkuntimaddi.github.io/Meditation/', download: `${GH}/Meditation/releases/latest` },
+    links: { open: 'https://thrishankkuntimaddi.github.io/Meditation/', download: `${GH}/Meditation/releases/latest`, privacy: 'https://thrishankkuntimaddi.github.io/Meditation/privacy.html', terms: 'https://thrishankkuntimaddi.github.io/Meditation/terms.html' },
     embed: 'https://thrishankkuntimaddi.github.io/Meditation/',
     preview: 'breath', youtube: '',
   },
