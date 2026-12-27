@@ -9,7 +9,7 @@ export const SITE = {
   email: 'poelysproducts@gmail.com',
   securityEmail: 'poelysproducts@gmail.com',
   founded: 2025,
-  legalUpdated: '24 November 2026',
+  legalUpdated: '27 December 2026',
 };
 
 export type SocialId =
@@ -87,10 +87,10 @@ export const LEGAL = {
     title: 'Privacy Policy',
     intro: 'This policy covers poelys.com. Each Poelys product has its own policy, linked from its page, because each handles different data.',
     sections: [
-      ['What we collect on this website', 'When you visit poelys.com we record an anonymous visit: the page, the referring site\'s domain, a rough device class (phone, tablet, desktop), browser and OS family, language, time zone, and a random visitor id kept in your browser\'s local storage. We record when you open a product, download a file, or play a film. We do not record your IP address, your name, or anything you type, except in the forms below.'],
+      ['What we collect on this website', 'When you visit poelys.com we record an anonymous visit: the page, the referring site\'s domain, a rough device class (phone, tablet, desktop), browser and OS family, language, time zone, and a random visitor id kept in your browser\'s local storage. We record when you open a product, download a file, play a film, or open a search result (the result, not the words you typed). We do not record your IP address, your name, or anything you type, except in the forms below.'],
       ['Forms', 'If you send us a message, apply for a role or ask about partnering, we keep what you write and the email you give, so we can reply. Nothing else.'],
-      ['Cookies', 'This website sets no advertising or tracking cookies. It uses local storage for the visitor id, your theme choice, and dismissed banners. Clearing site data removes all of it.'],
-      ['Where it lives', 'Visit records and messages are stored in Google Firebase (Cloud Firestore). Only the Poelys owner account can read them. Google acts as our processor.'],
+      ['Cookies', 'This website sets no advertising or tracking cookies. It uses local storage for the visitor id, your display choices, dismissed banners, and a copy of the site\'s published settings and icons. Clearing site data removes all of it.'],
+      ['Where it lives', 'Visit records and messages are stored in Google Firebase (Cloud Firestore). Only the Poelys owner account can read them. Google acts as our processor. The site\'s typefaces load from Google Fonts, so Google receives your IP address when your browser fetches them.'],
       ['How long', 'Visit records are kept for up to 13 months. Messages are kept until the conversation is over, then deleted on request or within 24 months.'],
       ['Your choices', 'Turn on "Do Not Track" or Global Privacy Control in your browser and this website records nothing at all. To have your messages deleted, write to poelysproducts@gmail.com.'],
       ['Children', 'This website is not directed at children under 13 and does not knowingly collect their data.'],
@@ -115,8 +115,8 @@ export const LEGAL = {
     title: 'Cookie Notice',
     intro: 'Short version: no tracking cookies.',
     sections: [
-      ['What we store', 'poelys.visitor (a random id), poelys.theme (light, dark or system), poelys.banner (banners you closed). All in local storage, none sent to third parties.'],
-      ['Embedded content', 'Product previews and films load only when you press play. YouTube films use youtube-nocookie.com. A product running inside the page follows its own policy.'],
+      ['What we store', 'poelys.visitor (a random id), poelys.theme (light, dark or system), poelys.view (grid or list), poelys.banner (the last banner you closed), and poelys.config and poelys.assets (a copy of the site\'s published settings and icons). All in local storage, none sent to third parties.'],
+      ['Embedded content', 'Product previews and films load only when you open them. The Watch tab fetches a still image from YouTube; the film itself loads when you press play. YouTube films use youtube-nocookie.com. A product running inside the page follows its own policy.'],
     ],
   },
   security: {
@@ -126,7 +126,7 @@ export const LEGAL = {
       ['In transit', 'Every page and request is served over HTTPS (TLS). Plain HTTP is redirected.'],
       ['Content integrity', 'Published content can only be changed by the Poelys owner account, signed in with Google, verified, and recent. Database rules enforce this on the server; the website cannot override them.'],
       ['Scripts', 'A Content Security Policy only allows scripts from poelys.com and Google\'s Firebase. Text from the database is rendered as text, never as HTML.'],
-      ['Rate limits', 'Every write a visitor can make (visit records, messages) is rate limited per visitor by the database rules themselves, and messages are capped in size and shape.'],
+      ['Rate limits', 'Every write a visitor can make (visit records, messages) is checked for size and shape by the database rules themselves, which also slow down repeated writes from the same browser.'],
       ['Previews', 'Products shown inside the page run in a sandboxed frame that cannot reach this website.'],
       ['Reporting a vulnerability', 'Write to poelysproducts@gmail.com with steps to reproduce. Please give us 30 days before disclosing. We do not pursue good-faith research that follows this policy.'],
     ],

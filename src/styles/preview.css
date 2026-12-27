@@ -211,3 +211,26 @@
   .sc-rover { grid-template-columns: 1fr; } .sc-rover__marks { display: none; }
   .frame--object .frame__screen { aspect-ratio: 4 / 3; }
 }
+
+/* Trackpad */
+.sc-tp { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: #15171c; color: #eef0f4; }
+.sc-tp header { justify-content: space-between; }
+.sc-tp__dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4ade80; margin-right: 7px; }
+.sc-tp__pad { flex: 1; display: flex; align-items: center; justify-content: center; gap: 14px; border-radius: 14px; background: #1f2229; border: 1px solid #313641; }
+.sc-tp__pad span { width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--acc) 55%, transparent); box-shadow: 0 0 22px var(--acc); animation: scIn .4s var(--ease); }
+.sc-tp p { text-align: center; color: #a9afbb; } .sc-tp p b { color: #fff; }
+
+/* Email Cooldown */
+.sc-cool { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; }
+.sc-cool__pick { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; background: color-mix(in srgb, var(--acc) 10%, #fff); }
+.sc-cool__pick span { color: #6b655d; } .sc-cool__pick em { margin-left: auto; font-style: normal; font-weight: 600; padding: 3px 12px; border-radius: 5px; background: var(--acc); color: #fff; }
+.sc-cool ul { display: grid; }
+.sc-cool li { display: flex; justify-content: space-between; padding: 7px 2px; border-bottom: 1px solid #ece8e1; color: #6b655d; }
+.sc-cool li b { font-family: var(--font-mono); font-size: 11px; font-weight: 500; } .sc-cool li.on { color: #1a1816; } .sc-cool li.on b { color: var(--acc); font-weight: 700; }
+
+/* Hand gestures */
+.sc-hand { display: grid; grid-template-columns: 1.3fr 1fr; background: #1c1712; color: #f6ecdd; }
+.sc-hand__cam { display: grid; place-content: center; justify-items: center; gap: 14px; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--acc) 45%, transparent), transparent 62%); }
+.sc-hand__cam span { font-size: 64px; line-height: 1; animation: scIn .4s var(--ease); } .sc-hand__cam i { font-style: normal; font-size: 10px; color: #b8a88f; }
+.sc-hand__out { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 18px; border-left: 1px solid #3a3026; }
+.sc-hand__out .t-label { color: #b8a88f; } .sc-hand__out b { font-size: 15px; margin-bottom: 10px; }

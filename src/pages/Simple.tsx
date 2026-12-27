@@ -5,7 +5,7 @@ import { Notice, PageHead, ProductMark, SecHead, StatusTag } from '../components
 import { Tree } from '../components/Tree';
 import { STATUS_LABEL } from '../data/products';
 import { apiPlans, LEGAL, SITE, type LegalKey } from '../data/site';
-import { useSite } from '../lib/site';
+import { hostOf, useSite } from '../lib/site';
 import { Link } from '../lib/router';
 import { usePath } from '../lib/route';
 import { track } from '../lib/track';
@@ -177,7 +177,7 @@ export function OpenSource() {
             <li key={p.id} className="repo">
               <ProductMark p={p} size={40} />
               <div><h3 className="t-h3">{p.name}</h3><p className="t-small">{p.summary}</p></div>
-              <span className="t-mono">{p.openSource ? 'MIT / open' : 'Source available'}</span>
+              <span className="t-mono">{p.openSource ? 'Open source' : 'Source available'}</span>
               <div className="btn-row">
                 {p.links.source && <a className="btn btn--sm" href={p.links.source} target="_blank" rel="noopener noreferrer" onClick={() => track('source', p.id)}><Icon name="github" size={15} /> Repository</a>}
                 <Link to={`/products/${p.id}`} className="btn btn--sm">Product <Arrow /></Link>
@@ -298,7 +298,7 @@ export function Status() {
         <ul className="statuslist">
           <li><span className="statuslist__name">poelys.com</span><span className="t-mono">{loaded ? 'Live config connected' : 'Using built-in config'}</span><span className="status status--live"><i />Operational</span></li>
           {visible.map((p) => (
-            <li key={p.id}><Link to={`/products/${p.id}`} className="statuslist__name"><ProductMark p={p} size={24} />{p.name}</Link><span className="t-mono">{p.links.open ? new URL(p.links.open).host : p.platforms.join(' · ')}</span><StatusTag status={p.status} /></li>
+            <li key={p.id}><Link to={`/products/${p.id}`} className="statuslist__name"><ProductMark p={p} size={24} />{p.name}</Link><span className="t-mono">{p.links.open ? hostOf(p.links.open) : p.platforms.join(' · ')}</span><StatusTag status={p.status} /></li>
           ))}
         </ul>
         <p className="t-small os-more">{Object.keys(STATUS_LABEL).length - 1} states are used across Poelys. <Link to="/ecosystem" className="link">What they mean</Link>.</p>

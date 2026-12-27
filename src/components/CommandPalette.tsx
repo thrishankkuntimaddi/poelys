@@ -64,7 +64,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
   if (!open) return null;
 
-  const go = (it: Item) => { if (q) track('search', q.slice(0, 60)); onClose(); navigate(it.to); };
+  // Records the result that was opened, never the words typed.
+  const go = (it: Item) => { if (q) track('search', it.title); onClose(); navigate(it.to); };
 
   return (
     <div className="palette" role="dialog" aria-modal="true" aria-label="Search Poelys" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>

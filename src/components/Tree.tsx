@@ -66,7 +66,7 @@ export function Tree({ height = 760 }: { height?: number }) {
               )}
               {nodes.map((n, i) => {
                 const [x, yy] = cubic(p0, p1, p2, p3, ts[i]);
-                const lift = i % 2 === 0 ? -30 : -14;
+                const lift = i % 2 === 0 ? (nodes.length > 4 ? -52 : -30) : -14; // crowded branches need more room for names
                 if (n.kind === 'bud') {
                   return (
                     <g key={n.h.name} className="tree__bud">

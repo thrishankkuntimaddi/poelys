@@ -1,4 +1,4 @@
-# The poelys.com block of /opt/lvn/Caddyfile on the Lightsail server lvn-prod (applied 24 Nov 2026).
+# The poelys.com block of /opt/lvn/Caddyfile on the Lightsail server lvn-prod (applied 27 Dec 2026).
 # This file is the source of truth: change it here, then on the server back up /opt/lvn/Caddyfile,
 # replace the poelys.com block with this one, check it with
 #   docker exec lvn-caddy-1 caddy validate --config <file> --adapter caddyfile
@@ -32,7 +32,17 @@ poelys.com, www.poelys.com {
 	@pages not path /assets/*
 	header @pages Cache-Control "public, max-age=300"
 
-	# Every route is a real file (scripts/routes.mjs); anything else gets the app, which shows its own 404.
-	try_files {path} {path}/index.html /404.html
-	file_server
+	# Every route is a real file (scripts/routes.mjs). Anything else gets the app with a 404 status:
+	# it shows its own 404 page, or a product or post added from the Console since the last deploy.
+	@missing not file {path} {path}/index.html
+	handle @missing {
+		rewrite * /404.html
+		file_server {
+			status 404
+		}
+	}
+	handle {
+		try_files {path} {path}/index.html
+		file_server
+	}
 }

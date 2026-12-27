@@ -1,15 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { Icon } from '../components/Icon';
 import type { Product } from '../data/products';
+import { hostOf } from '../lib/site';
 import { track } from '../lib/track';
 import { frameFor } from './frame';
 import { Scene } from './Scenes';
 
 type Tab = 'inside' | 'run' | 'watch';
-
-function host(u?: string) {
-  try { return u ? new URL(u).host : ''; } catch { return ''; }
-}
 
 export function Frame({ p, children, url }: { p: Product; children: ReactNode; url?: string }) {
   const kind = frameFor(p.preview);
@@ -18,7 +15,7 @@ export function Frame({ p, children, url }: { p: Product; children: ReactNode; u
       <div className="frame frame--browser">
         <div className="frame__chrome">
           <span className="frame__dots"><i /><i /><i /></span>
-          <span className="frame__url"><Icon name="lock" size={11} />{host(url || p.links.open || p.links.site) || `${p.id}.poelys.com`}</span>
+          <span className="frame__url"><Icon name="lock" size={11} />{hostOf(url || p.links.open || p.links.site) || `${p.id}.poelys.com`}</span>
           {url && <a className="frame__pop" href={url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.name} in a new tab`} onClick={() => track('open', p.id)}><Icon name="ext" size={14} /></a>}
         </div>
         <div className="frame__screen">{children}</div>

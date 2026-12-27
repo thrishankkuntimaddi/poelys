@@ -82,7 +82,7 @@ export function track(type: EventType, target = '') {
   if (!timer) timer = window.setTimeout(flush, 400);
 }
 
-/** Visitor messages: contact, partnering, careers. Rate limited to one a minute by the rules. */
+/** Visitor messages: contact, partnering, careers. The rules allow one every 30 seconds per visitor id. */
 export async function sendMessage(m: { kind: 'contact' | 'partner' | 'careers' | 'api'; name: string; email: string; text: string; topic: string }) {
   const ok = await commit([
     { path: `msgrate/${vid}`, fields: {}, stamp: ['at'] },

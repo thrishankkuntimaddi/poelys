@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { products } from '../data/products';
+import { useSite } from '../lib/site';
 import { loadEvents, type Ev } from './fb';
 
 const RANGES: [number, string][] = [[1, '24 hours'], [7, '7 days'], [30, '30 days'], [90, '90 days']];
@@ -9,8 +9,6 @@ function count<T>(list: T[], key: (x: T) => string) {
   for (const x of list) { const k = key(x) || '(none)'; m.set(k, (m.get(k) || 0) + 1); }
   return [...m.entries()].sort((a, b) => b[1] - a[1]);
 }
-
-const pname = (id: string) => products.find((p) => p.id === id)?.name || id;
 
 function Ranked({ title, rows, empty = 'Nothing yet', fmt = (k: string) => k }: { title: string; rows: [string, number][]; empty?: string; fmt?: (k: string) => string }) {
   const max = Math.max(1, ...rows.map((r) => r[1]));
@@ -83,14 +81,16 @@ function Daily({ events, days, now }: { events: Ev[]; days: number; now: number 
 }
 
 export function Analytics() {
+  const { products } = useSite();
+  const pname = (id: string) => products.find((p) => p.id === id)?.name || id;
   const [days, setDays] = useState(7);
-  const [data, setData] = useState<{ days: number; events: Ev[]; at: number } | null>(null);
+  const [data, setData] = useState<{ days: number; events: Ev[]; total: number; at: number } | null>(null);
   const [err, setErr] = useState<{ days: number; msg: string } | null>(null);
 
   useEffect(() => {
     let alive = true;
     loadEvents(days)
-      .then((events) => { if (alive) setData({ days, events, at: Date.now() }); })
+      .then(({ events, total }) => { if (alive) setData({ days, events, total, at: Date.now() }); })
       .catch((e) => { if (alive) setErr({ days, msg: String(e.message || e) }); });
     return () => { alive = false; };
   }, [days]);
@@ -129,6 +129,7 @@ export function Analytics() {
         <span className="cs-meta">{events ? `${events.length.toLocaleString()} events` : errMsg ? '' : 'Loading…'} · visitors with Do Not Track are never counted</span>
       </div>
       {errMsg && <div className="cs-alert">{errMsg}</div>}
+      {events && data && data.total > events.length && <div className="cs-alert">Showing the latest {events.length.toLocaleString()} of {data.total.toLocaleString()} events. Every number below covers only those; pick a shorter range for complete ones.</div>}
 
       <div className="cs-kpis">
         {kpis.map(([k, v, sub]) => <div key={k} className="cs-kpi"><span>{k}</span><b>{events ? v.toLocaleString() : '—'}</b>{sub && <i>{sub}</i>}</div>)}
@@ -148,7 +149,7 @@ export function Analytics() {
           <Ranked title="Devices" rows={s.devices} />
           <Ranked title="Operating systems" rows={s.os} />
           <Ranked title="Browsers" rows={s.browsers} />
-          <Ranked title="Searches" rows={count(s.searches, (e) => e.target)} empty="No searches yet" />
+          <Ranked title="Opened from search" rows={count(s.searches, (e) => e.target)} empty="No searches yet" />
         </div>
         <section className="cs-card cs-card--wide">
           <h3>Latest activity</h3>

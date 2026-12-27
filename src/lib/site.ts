@@ -36,7 +36,19 @@ export type Assets = Record<string, string>;
 export const ASSET_PREFIX = 'asset:';
 export const safeImage = (u: unknown) => (typeof u === 'string' && /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(u) && u.length < 200_000 ? u : '');
 
-export const safeUrl = (u: unknown) => (typeof u === 'string' && /^(https:\/\/|mailto:|\/)/.test(u.trim()) ? u.trim() : '');
+/** An https: or mailto: link that parses, or a path on this site. Anything else becomes ''. */
+export const safeUrl = (u: unknown) => {
+  if (typeof u !== 'string') return '';
+  const s = u.trim();
+  if (/^\/(?![/\\])/.test(s)) return s;
+  if (!/^(https:\/\/|mailto:)/i.test(s)) return '';
+  try { new URL(s); return s; } catch { return ''; }
+};
+/** The host to show beside a link. Never throws: site paths show this site's own host. */
+export const hostOf = (u?: string) => {
+  if (!u) return '';
+  try { return new URL(u, 'https://poelys.com').host; } catch { return ''; }
+};
 export const safeYouTube = (v: unknown) => {
   if (typeof v !== 'string') return '';
   const m = v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || v.match(/^([\w-]{11})$/);
@@ -44,44 +56,46 @@ export const safeYouTube = (v: unknown) => {
 };
 const str = (v: unknown, max = 600) => (typeof v === 'string' ? v.slice(0, max) : undefined);
 
-function cleanProduct(p: Partial<Product>): Partial<Product> {
+/** `draft` keeps half-typed links as they are, so the Console can edit them; the site always gets the checked version. */
+function cleanProduct(p: Partial<Product>, draft = false): Partial<Product> {
+  const url = draft ? (v: unknown) => str(v, 2000) ?? '' : safeUrl;
   const out: Partial<Product> = {};
-  for (const k of ['name', 'tagline', 'summary', 'branch', 'accent', 'id'] as const) { const s = str(p[k], 300); if (s !== undefined) out[k] = s; }
+  for (const k of ['name', 'tagline', 'summary', 'branch', 'accent', 'id'] as const) { const s = str(p[k], 300); if (s !== undefined && (draft || k !== 'name' || s.trim())) out[k] = s; }
   const d = str(p.description, 2000); if (d !== undefined) out.description = d;
   if (p.status && STATUSES.includes(p.status)) out.status = p.status;
   if (typeof p.order === 'number') out.order = p.order;
   if (typeof p.year === 'number') out.year = p.year;
   if (typeof p.featured === 'boolean') out.featured = p.featured;
   if (typeof p.openSource === 'boolean') out.openSource = p.openSource;
-  if (p.youtube !== undefined) out.youtube = safeYouTube(p.youtube);
-  if (p.embed !== undefined) out.embed = safeUrl(p.embed);
+  if (p.youtube !== undefined) out.youtube = draft ? str(p.youtube, 300) : safeYouTube(p.youtube);
+  if (p.embed !== undefined) out.embed = url(p.embed);
   if (p.icon !== undefined) out.icon = typeof p.icon === 'string' && p.icon.startsWith(ASSET_PREFIX) ? p.icon.slice(0, 80) : safeUrl(p.icon);
   if (typeof p.archived === 'boolean') out.archived = p.archived;
   if (typeof p.removed === 'boolean') out.removed = p.removed;
   if (Array.isArray(p.extraLinks)) {
     out.extraLinks = p.extraLinks
-      .filter((l) => l && typeof l.label === 'string' && safeUrl(l.url))
-      .map((l) => ({ label: l.label.slice(0, 60), url: safeUrl(l.url) }))
+      .filter((l) => l && typeof l.label === 'string' && (draft || safeUrl(l.url)))
+      .map((l) => ({ label: l.label.slice(0, 60), url: url(l.url) }))
       .slice(0, 12);
   }
   if (p.preview) out.preview = p.preview;
   if (Array.isArray(p.platforms)) out.platforms = p.platforms.filter((x) => typeof x === 'string').slice(0, 12);
   if (Array.isArray(p.highlights)) out.highlights = p.highlights.filter((x) => typeof x === 'string').slice(0, 8);
   if (p.links && typeof p.links === 'object') {
-    out.links = Object.fromEntries(Object.entries(p.links).map(([k, v]) => [k, safeUrl(v)]).filter(([, v]) => v));
+    out.links = Object.fromEntries(Object.entries(p.links).map(([k, v]) => [k, url(v)]).filter(([, v]) => v));
   }
   return out;
 }
 
-export function mergeProducts(cfg: SiteConfig): Product[] {
+export function mergeProducts(cfg: SiteConfig, draft = false): Product[] {
   const over = cfg.products || {};
-  const list: Product[] = baseProducts.map((p) => ({ ...p, ...cleanProduct(over[p.id] || {}), id: p.id }));
+  const list: Product[] = baseProducts.map((p) => ({ ...p, ...cleanProduct(over[p.id] || {}, draft), id: p.id }));
   for (const [id, raw] of Object.entries(over)) {
     if (baseProducts.some((p) => p.id === id)) continue;
-    const c = cleanProduct(raw);
-    if (!c.name || !c.branch) continue;
+    const c = cleanProduct(raw, draft);
+    if (!draft && (!c.name || !c.branch)) continue;
     list.push({
-      id, name: c.name, branch: c.branch, status: c.status || 'concept', tagline: c.tagline || '', summary: c.summary || '',
+      id, name: c.name || '', branch: c.branch || '', status: c.status || 'concept', tagline: c.tagline || '', summary: c.summary || '',
       description: c.description || '', accent: c.accent || '#d01a1a', platforms: c.platforms || [], highlights: c.highlights || [],
       links: c.links || {}, preview: c.preview || 'workspace', year: c.year || new Date().getFullYear(), order: c.order ?? 99,
       icon: c.icon, embed: c.embed, youtube: c.youtube, featured: c.featured, openSource: c.openSource,

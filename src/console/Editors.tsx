@@ -3,8 +3,9 @@ import { ProductMark, StatusTag } from '../components/bits';
 import { Icon } from '../components/Icon';
 import { branches as baseBranches, products as baseProducts, STATUS_CHOICES, STATUS_LABEL, type Branch, type PreviewKind, type Product } from '../data/products';
 import { partners as basePartners, posts as basePosts, roles as baseRoles, socials as baseSocials, type Partner, type Post, type Role } from '../data/site';
-import { ASSET_PREFIX, DEFAULT_HERO, isOnSite, mergeProducts, resolveIcons, safeYouTube, type Banner, type SiteConfig } from '../lib/site';
+import { ASSET_PREFIX, DEFAULT_HERO, isOnSite, mergeProducts, resolveIcons, safeUrl, safeYouTube, type Banner, type SiteConfig } from '../lib/site';
 import type { Draft } from './Console';
+import { parseList } from './text';
 
 /* ---------- Field primitives ---------- */
 function F({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
@@ -14,6 +15,18 @@ const Txt = ({ v, on, ph, max = 300 }: { v?: string; on: (s: string) => void; ph
   <input className="cs-input" value={v ?? ''} placeholder={ph} maxLength={max} onChange={(e) => on(e.target.value)} />;
 const Area = ({ v, on, rows = 4, max = 4000 }: { v?: string; on: (s: string) => void; rows?: number; max?: number }) =>
   <textarea className="cs-input" rows={rows} value={v ?? ''} maxLength={max} onChange={(e) => on(e.target.value)} />;
+/** A list edited as text. Keeps what was typed (spaces, new lines) while saving the tidy list. */
+function ListText({ v, on, sep, split, max, rows }: { v: string[]; on: (l: string[]) => void; sep: string; split: RegExp; max?: number; rows?: number }) {
+  const [text, setText] = useState(v.join(sep));
+  const parse = (s: string) => parseList(s, split, max);
+  // Changed from outside (discard, restore, another product): show the saved list instead.
+  const shown = JSON.stringify(parse(text)) === JSON.stringify(v) ? text : v.join(sep);
+  const edit = (s: string) => { setText(s); on(parse(s)); };
+  return rows ? <Area v={shown} on={edit} rows={rows} max={20000} /> : <Txt v={shown} on={edit} />;
+}
+/** A link field that says when the link would be left off the site. */
+const Url = ({ v, on, ph = 'https://…' }: { v?: string; on: (s: string) => void; ph?: string }) =>
+  <><Txt v={v} on={on} ph={ph} max={2000} />{v?.trim() && !safeUrl(v) && <em className="cs-err">Not a full link yet. It stays off the site until it is.</em>}</>;
 function Toggle({ v, on, label }: { v?: boolean; on: (b: boolean) => void; label: string }) {
   return <button type="button" role="switch" aria-checked={!!v} className={`cs-toggle ${v ? 'is-on' : ''}`} onClick={() => on(!v)}><i />{label}</button>;
 }
@@ -75,7 +88,7 @@ export function SiteEditor({ d }: { d: Draft }) {
 }
 
 /* ---------- Products ---------- */
-const PREVIEWS: PreviewKind[] = ['workspace', 'chat', 'restaurant', 'ledger', 'notes', 'orbit', 'breath', 'grid', 'jobs', 'phone-text', 'tablet', 'clock', 'rover', 'space'];
+const PREVIEWS: PreviewKind[] = ['workspace', 'chat', 'restaurant', 'ledger', 'notes', 'orbit', 'breath', 'grid', 'jobs', 'phone-text', 'tablet', 'clock', 'rover', 'space', 'trackpad', 'cooldown', 'gesture'];
 const LINK_KEYS: [keyof Product['links'], string][] = [['open', 'Open the app'], ['site', 'Product website'], ['download', 'Download'], ['source', 'Source code'], ['pricing', 'Pricing'], ['privacy', 'Privacy policy'], ['terms', 'Terms']];
 
 /** Resize an uploaded image to a 256 px square WebP (or PNG) data URL, cropped to the centre. */
@@ -104,7 +117,7 @@ const thisYear = () => new Date().getFullYear();
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 
 export function ProductsEditor({ d }: { d: Draft }) {
-  const all = resolveIcons(mergeProducts(d.cfg), d.assets);
+  const all = resolveIcons(mergeProducts(d.cfg, true), d.assets);
   const branches = d.cfg.branches?.length ? d.cfg.branches : baseBranches;
   const onSite = all.filter(isOnSite);
   const archived = all.filter((p) => p.archived && !p.removed);
@@ -254,6 +267,7 @@ export function ProductsEditor({ d }: { d: Draft }) {
               <div className="cs-ph__main">
                 <label className="cs-field"><span>Name</span>
                   <input className="cs-input cs-ph__name" value={p.name} maxLength={60} onChange={(e) => set('name', e.target.value)} />
+                  {!p.name.trim() && <em className="cs-err">{isBase ? 'The default name is used until you type one.' : 'It stays off the site until it has a name.'}</em>}
                 </label>
                 <p className="cs-meta">Address: poelys.com/products/{p.id}{isBase ? '' : ' (set when the product was created)'}</p>
                 <div className="cs-row cs-ph__actions">
@@ -289,8 +303,8 @@ export function ProductsEditor({ d }: { d: Draft }) {
             <F label="Tagline"><Txt v={p.tagline} on={(v) => set('tagline', v)} /></F>
             <F label="Summary" hint="One line, used on cards and in search"><Txt v={p.summary} on={(v) => set('summary', v)} /></F>
             <F label="Description"><Area v={p.description} on={(v) => set('description', v)} rows={5} max={2000} /></F>
-            <F label="Highlights" hint="One per line, up to 8"><Area v={p.highlights.join('\n')} on={(v) => set('highlights', v.split('\n').map((s) => s.trim()).filter(Boolean))} rows={4} /></F>
-            <F label="Platforms" hint="Comma separated"><Txt v={p.platforms.join(', ')} on={(v) => set('platforms', v.split(',').map((s) => s.trim()).filter(Boolean))} /></F>
+            <F label="Highlights" hint="One per line, up to 8"><ListText key={p.id} v={p.highlights} on={(v) => set('highlights', v)} sep={'\n'} split={/\n/} max={8} rows={4} /></F>
+            <F label="Platforms" hint="Comma separated"><ListText key={p.id} v={p.platforms} on={(v) => set('platforms', v)} sep=", " split={/,/} max={12} /></F>
           </Card>
 
           <Card title="Film & preview">
@@ -303,18 +317,18 @@ export function ProductsEditor({ d }: { d: Draft }) {
             {p.youtube && safeYouTube(p.youtube) && <img className="cs-yt" src={`https://i.ytimg.com/vi/${safeYouTube(p.youtube)}/mqdefault.jpg`} alt="Film thumbnail" />}
             {p.youtube && !safeYouTube(p.youtube) && <p className="cs-err">That doesn't look like a YouTube link.</p>}
             <F label="'Try it here' URL" hint="Only sites that allow framing work. Empty = hide the tab.">
-              <Txt v={p.embed} on={(v) => set('embed', v)} ph="https://…" />
+              <Url v={p.embed} on={(v) => set('embed', v)} />
             </F>
             <F label="Colour" hint="Used inside the coded scene"><input className="cs-input cs-color" type="color" value={p.accent} onChange={(e) => set('accent', e.target.value)} /></F>
           </Card>
 
           <Card title="Links">
-            <div className="cs-grid2">{LINK_KEYS.map(([k, label]) => <F key={k} label={label}><Txt v={p.links[k]} on={(v) => set('links', { ...p.links, [k]: v })} ph="https://…" /></F>)}</div>
+            <div className="cs-grid2">{LINK_KEYS.map(([k, label]) => <F key={k} label={label}><Url v={p.links[k]} on={(v) => set('links', { ...p.links, [k]: v })} /></F>)}</div>
             <p className="cs-field"><span>More links</span></p>
             {(p.extraLinks || []).map((l, i) => (
               <div key={i} className="cs-extra">
                 <Txt v={l.label} on={(label) => set('extraLinks', (p.extraLinks || []).map((x, k) => (k === i ? { ...x, label } : x)))} ph="Label, e.g. Docs" max={60} />
-                <Txt v={l.url} on={(url) => set('extraLinks', (p.extraLinks || []).map((x, k) => (k === i ? { ...x, url } : x)))} ph="https://…" />
+                <div><Url v={l.url} on={(url) => set('extraLinks', (p.extraLinks || []).map((x, k) => (k === i ? { ...x, url } : x)))} /></div>
                 <button className="cs-linkbtn" aria-label="Remove link" onClick={() => set('extraLinks', (p.extraLinks || []).filter((_, k) => k !== i))}><Icon name="trash" size={14} /></button>
               </div>
             ))}
@@ -395,7 +409,7 @@ export function ContentEditor({ d }: { d: Draft }) {
           </div>
           <F label="URL slug" hint={`poelys.com/journal/${p.slug}`}><Txt v={p.slug} on={(slug) => up({ slug: slug.toLowerCase().replace(/[^a-z0-9-]/g, '-') })} max={80} /></F>
           <F label="Excerpt"><Txt v={p.excerpt} on={(excerpt) => up({ excerpt })} /></F>
-          <F label="Body" hint="Blank line between paragraphs"><Area v={p.body.join('\n\n')} on={(v) => up({ body: v.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean) })} rows={6} max={20000} /></F>
+          <F label="Body" hint="Blank line between paragraphs"><ListText v={p.body} on={(body) => up({ body })} sep={'\n\n'} split={/\n\s*\n/} rows={6} /></F>
         </>} />
 
       <ListEditor title="Careers" items={roles} save={setK('roles')} reset={d.cfg.roles ? resetK('roles') : undefined}
