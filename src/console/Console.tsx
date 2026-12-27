@@ -4,7 +4,7 @@ import type { Assets, SiteConfig } from '../lib/site';
 import { Link } from '../lib/router';
 import { Analytics } from './Analytics';
 import { BranchesEditor, ContentEditor, ProductsEditor, SiteEditor, SocialsEditor } from './Editors';
-import { auth, isOwner, loadAssets, loadConfig, logOut, onAuthStateChanged, OWNER_EMAIL, publishAssets, publishConfig, signIn, type User } from './fb';
+import { auth, isOwner, loadAssets, loadConfig, logOut, onAuthStateChanged, OWNER_EMAIL, publishAll, purgeExpired, signIn, type User } from './fb';
 import { Inbox, Security } from './Inbox';
 import './console.css';
 
@@ -68,13 +68,12 @@ export default function Console() {
   }, []);
   useEffect(() => onAuthStateChanged(auth, (u) => {
     setUser(u); setReady(true);
-    if (isOwner(u)) void reload();
+    if (isOwner(u)) { void reload(); void purgeExpired(); }
   }), [reload]);
 
   const json = useMemo(() => JSON.stringify(cfg), [cfg]);
   const assetsJson = useMemo(() => JSON.stringify(assets), [assets]);
-  const assetsDirty = assetsJson !== savedAssets;
-  const dirty = json !== saved || assetsDirty;
+  const dirty = json !== saved || assetsJson !== savedAssets;
   useEffect(() => {
     const on = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); };
     window.addEventListener('beforeunload', on);
@@ -92,10 +91,8 @@ export default function Console() {
   async function publish() {
     setState('publishing'); setErr('');
     try {
-      // Icons first, so the config never points at an icon that isn't there yet.
-      if (assetsDirty) { await publishAssets(assetsJson); setSavedAssets(assetsJson); }
-      if (json !== saved) await publishConfig(json, note || 'Update');
-      setSaved(json); setNote(''); setMeta({ updatedAt: new Date(), by: user?.email || '' }); setState('idle');
+      await publishAll(json, assetsJson, note || 'Update');
+      setSaved(json); setSavedAssets(assetsJson); setNote(''); setMeta({ updatedAt: new Date(), by: user?.email || '' }); setState('idle');
     } catch (e) {
       setErr(String((e as Error).message || e)); setState('error');
     }
@@ -142,7 +139,7 @@ export default function Console() {
           {tab === 'content' && <ContentEditor d={draft} />}
           {tab === 'socials' && <SocialsEditor d={draft} />}
           {tab === 'inbox' && <Inbox />}
-          {tab === 'security' && <Security onRestore={(data) => setCfg(JSON.parse(data))} owner={OWNER_EMAIL} />}
+          {tab === 'security' && <Security onRestore={(data, icons) => { setCfg(JSON.parse(data)); if (icons) setAssets(JSON.parse(icons)); }} owner={OWNER_EMAIL} />}
         </div>
       </div>
     </div>

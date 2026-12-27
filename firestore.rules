@@ -1,6 +1,6 @@
 rules_version = '2';
 // Poelys: public reads of the published site config, create-only visitor
-// records and messages (rate limited per visitor), and everything else for the
+// records and messages (slowed down per visitor id), and everything else for the
 // owner's verified Google account only.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -39,10 +39,19 @@ service cloud.firestore {
       allow create: if isFreshOwner() && str(request.resource.data.data, 2, 400000);
       allow delete: if isFreshOwner();
     }
+    // The uploaded icons of each version, named by content hash (versions.assetsRef).
+    match /versionAssets/{hash} {
+      allow read: if isOwner();
+      allow create, update: if isFreshOwner() && hash.matches('^[a-f0-9]{64}$')
+        && request.resource.data.keys().hasOnly(['data']) && str(request.resource.data.data, 2, 900000);
+      allow delete: if isFreshOwner();
+    }
 
     // ---------- Rate limits ----------
     // A visitor's commit must also stamp rate/{vid} (or msgrate/{vid}) with the
     // request time; the stamp can only move forward after the cool-down.
+    // The visitor id is made in the browser, so this stops accidents and simple floods, not a
+    // script that makes up new ids. Stopping those needs Firebase App Check or a server.
     match /rate/{vid} {
       allow create: if vid.matches('^[a-z0-9]{16}$') && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
       allow update: if request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time

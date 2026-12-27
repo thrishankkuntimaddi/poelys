@@ -292,6 +292,42 @@ function Rover() {
   );
 }
 
+function Trackpad({ p }: { p: Product }) {
+  const n = useTick(2000, 4);
+  const [fingers, name] = ([[1, 'Move the pointer'], [2, 'Scroll'], [3, 'Mission Control'], [4, 'Switch apps']] as const)[n];
+  return (
+    <div className="sc sc-tp" style={A(p.accent)}>
+      <header><b><i className="sc-tp__dot" />MacBook</b><i>Bluetooth</i></header>
+      <div className="sc-tp__pad" key={n}>{Array.from({ length: fingers }, (_, i) => <span key={i} style={{ marginTop: Math.abs(i - (fingers - 1) / 2) * 10 }} />)}</div>
+      <p><b>{fingers} {fingers === 1 ? 'finger' : 'fingers'}</b> {name}</p>
+    </div>
+  );
+}
+
+function Cooldown({ p }: { p: Product }) {
+  const n = useTick(1000, 60);
+  const clock = (s: number) => `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m ${s % 60}s`;
+  const rows: [string, number][] = [['hello@example.com', 0], ['studio@example.com', 0], ['news@example.com', 1330 - n], ['team@example.com', 7507 - n], ['press@example.com', 19262 - n]];
+  return (
+    <div className="sc sc-cool" style={A(p.accent)}>
+      <header><b>Queue</b><i>2 ready · 3 cooling down</i></header>
+      <p className="sc-cool__pick"><span>Suggested</span><b>hello@example.com</b><em>Use</em></p>
+      <ul>{rows.map(([mail, s]) => <li key={mail} className={s ? '' : 'on'}><span>{mail}</span><b>{s ? clock(s) : 'LIVE'}</b></li>)}</ul>
+    </div>
+  );
+}
+
+function Gesture({ p }: { p: Product }) {
+  const n = useTick(2200, 4);
+  const [hand, name, does] = [['☝️', 'point', 'Moves the mouse'], ['✌️', 'peace, swipe left', 'Next slide'], ['✊', 'fist, held', 'Play / pause'], ['👍', 'thumbs-up', 'Saves the file']][n];
+  return (
+    <div className="sc sc-hand" style={A(p.accent)}>
+      <div className="sc-hand__cam" key={n}><span>{hand}</span><i>camera stays on this computer</i></div>
+      <div className="sc-hand__out"><span className="t-label">Gesture</span><b>{name}</b><span className="t-label">Does</span><b>{does}</b></div>
+    </div>
+  );
+}
+
 export function Scene({ kind, p }: { kind: PreviewKind; p: Product }) {
   switch (kind) {
     case 'workspace': return <Workspace p={p} />;
@@ -308,5 +344,8 @@ export function Scene({ kind, p }: { kind: PreviewKind; p: Product }) {
     case 'space': return <Space />;
     case 'clock': return <Clock />;
     case 'rover': return <Rover />;
+    case 'trackpad': return <Trackpad p={p} />;
+    case 'cooldown': return <Cooldown p={p} />;
+    case 'gesture': return <Gesture p={p} />;
   }
 }

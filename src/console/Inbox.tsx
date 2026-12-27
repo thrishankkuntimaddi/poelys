@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
-import { auth, deleteMessage, listVersions, loadMessages, logOut, markRead, revokeAll, type Msg } from './fb';
+import { auth, deleteMessage, listVersions, loadMessages, loadVersionAssets, logOut, markRead, revokeAll, type Msg } from './fb';
 
 export function Inbox() {
   const [msgs, setMsgs] = useState<Msg[] | null>(null);
@@ -50,10 +50,19 @@ export function Inbox() {
   );
 }
 
-export function Security({ onRestore, owner }: { onRestore: (data: string) => void; owner: string }) {
+export function Security({ onRestore, owner }: { onRestore: (data: string, icons: string | null) => void; owner: string }) {
   const [versions, setVersions] = useState<Awaited<ReturnType<typeof listVersions>> | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => { listVersions().then(setVersions).catch((e) => setErr(String(e.message || e))); }, []);
+  const [note, setNote] = useState('');
+  const restore = async (data: string, ref?: string) => {
+    setErr(''); setNote('');
+    try {
+      const icons = await loadVersionAssets(ref);
+      onRestore(data, icons);
+      setNote(icons ? 'Loaded into the draft, icons included.' : 'Loaded into the draft. This version was published before icons were kept, so the current icons stay.');
+    } catch (e) { setErr(String((e as Error).message || e)); }
+  };
   const u = auth.currentUser;
   const signedIn = u?.metadata.lastSignInTime ? new Date(u.metadata.lastSignInTime) : null;
 
@@ -65,7 +74,7 @@ export function Security({ onRestore, owner }: { onRestore: (data: string) => vo
           <li><Icon name="check" size={14} /> Only <b>{owner}</b>, signed in with Google, with a verified email.</li>
           <li><Icon name="check" size={14} /> The database rules check this on the server for every read and write. The website cannot override them.</li>
           <li><Icon name="check" size={14} /> Publishing needs a sign-in from the last 30 days.</li>
-          <li><Icon name="check" size={14} /> Visitor writes (visits, messages) are create-only, fixed-shape, size-capped and rate limited per visitor.</li>
+          <li><Icon name="check" size={14} /> Visitor writes (visits, messages) are create-only, fixed-shape, size-capped, and slowed down per browser. A determined script can get around the slowdown, so watch for spam in the Inbox.</li>
         </ul>
         <p className="cs-meta">This session: {u?.email} · signed in {signedIn?.toLocaleString()}</p>
       </section>
@@ -88,10 +97,11 @@ export function Security({ onRestore, owner }: { onRestore: (data: string) => vo
           {versions?.map((v) => (
             <li key={v.id}>
               <span>{v.at?.toLocaleString()}</span><b>{v.note}</b><span className="cs-meta">{(v.data.length / 1024).toFixed(1)} KB</span>
-              <button className="cs-linkbtn" onClick={() => { onRestore(v.data); }}>Load into draft</button>
+              <button className="cs-linkbtn" onClick={() => void restore(v.data, v.assetsRef)}>Load into draft</button>
             </li>
           ))}
         </ul>
+        {note && <p className="cs-note-bar" role="status">{note}</p>}
         <p className="cs-meta">Loading a version puts it in the draft. Press Publish to make it live.</p>
       </section>
     </div>

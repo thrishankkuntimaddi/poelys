@@ -1,10 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Banner } from './components/Banner';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { CommandPalette } from './components/CommandPalette';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
+import { metaFor } from './data/meta';
 import type { LegalKey } from './data/site';
 import { SiteProvider } from './lib/config';
+import { applyMeta } from './lib/head';
 import { useSite } from './lib/site';
 import { RouterProvider } from './lib/router';
 import { match, usePath } from './lib/route';
@@ -18,15 +21,6 @@ import {
 } from './pages/Simple';
 
 const Console = lazy(() => import('./console/Console'));
-
-const TITLES: Record<string, string> = {
-  '/': 'Poelys: a product studio',
-  '/products': 'Products · Poelys', '/ecosystem': 'The tree · Poelys', '/about': 'About · Poelys',
-  '/careers': 'Careers · Poelys', '/partners': 'Partners · Poelys', '/journal': 'Journal · Poelys',
-  '/open-source': 'Open source · Poelys', '/developers': 'Poelys API', '/pricing': 'Pricing · Poelys',
-  '/status': 'Status · Poelys', '/contact': 'Contact · Poelys', '/security': 'Security · Poelys',
-  '/legal/privacy': 'Privacy Policy · Poelys', '/privacy': 'Privacy Policy · Poelys', '/terms': 'Terms of Service · Poelys', '/legal/terms': 'Terms of Service · Poelys', '/legal/cookies': 'Cookie Notice · Poelys',
-};
 
 function Page({ path }: { path: string }) {
   let m: Record<string, string> | null;
@@ -56,14 +50,17 @@ function Page({ path }: { path: string }) {
 
 function Shell() {
   const path = usePath();
-  const { cfg } = useSite();
+  const { cfg, visible, posts, loaded } = useSite();
   const [palette, setPalette] = useState(false);
 
   useEffect(() => {
-    if (path.startsWith('/studio')) { document.title = 'Poelys Console'; return; }
-    if (TITLES[path]) document.title = TITLES[path];
-    track('view');
+    if (!path.startsWith('/studio')) track('view');
   }, [path]);
+
+  useEffect(() => {
+    if (path.startsWith('/studio')) { document.title = 'Poelys Console'; return; }
+    applyMeta(metaFor(path, visible, posts), loaded);
+  }, [path, visible, posts, loaded]);
 
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -84,7 +81,7 @@ function Shell() {
       <a href="#main" className="skip">Skip to content</a>
       <Banner />
       <Navbar onSearch={() => setPalette(true)} />
-      <main id="main"><Page path={path} /></main>
+      <main id="main"><ErrorBoundary key={path}><Page path={path} /></ErrorBoundary></main>
       <Footer />
       <CommandPalette open={palette} onClose={() => setPalette(false)} />
     </>

@@ -1,8 +1,7 @@
-import { useEffect } from 'react';
 import { Arrow, Icon } from '../components/Icon';
 import { MessageForm } from '../components/MessageForm';
 import { ProductCard, ProductMark, StatusTag } from '../components/bits';
-import { useSite } from '../lib/site';
+import { hostOf, useSite } from '../lib/site';
 import { Link } from '../lib/router';
 import { track, type EventType } from '../lib/track';
 import { Preview } from '../previews/Preview';
@@ -21,7 +20,6 @@ const LINKS: [keyof import('../data/products').ProductLinks, string, string, Eve
 export function ProductPage({ id }: { id: string }) {
   const { visible, branches } = useSite();
   const p = visible.find((x) => x.id === id);
-  useEffect(() => { if (p) document.title = `${p.name}: ${p.tagline} · Poelys`; }, [p]);
   if (!p) return <NotFound />;
 
   const branch = branches.find((b) => b.id === p.branch);
@@ -104,14 +102,14 @@ export function ProductPage({ id }: { id: string }) {
               {LINKS.filter(([k]) => p.links[k]).map(([k, label, icon, ev]) => (
                 <li key={k}>
                   <a href={p.links[k]} target="_blank" rel="noopener noreferrer" onClick={() => track(ev, p.id)}>
-                    <Icon name={icon} size={16} /><span>{label}</span><span className="t-mono res__host">{new URL(p.links[k]!).host}</span><Arrow />
+                    <Icon name={icon} size={16} /><span>{label}</span><span className="t-mono res__host">{hostOf(p.links[k])}</span><Arrow />
                   </a>
                 </li>
               ))}
               {(p.extraLinks || []).map((l) => (
                 <li key={l.url}>
                   <a href={l.url} target="_blank" rel="noopener noreferrer" onClick={() => track('open', p.id)}>
-                    <Icon name="ext" size={16} /><span>{l.label || 'Link'}</span><span className="t-mono res__host">{new URL(l.url).host}</span><Arrow />
+                    <Icon name="ext" size={16} /><span>{l.label || 'Link'}</span><span className="t-mono res__host">{hostOf(l.url)}</span><Arrow />
                   </a>
                 </li>
               ))}

@@ -30,7 +30,8 @@ export const STATUS_CHOICES: Status[] = ['live', 'beta', 'dev', 'soon', 'mainten
 /** Which hand-coded scene renders inside the product's preview frame. */
 export type PreviewKind =
   | 'workspace' | 'chat' | 'restaurant' | 'ledger' | 'notes' | 'orbit'
-  | 'breath' | 'grid' | 'jobs' | 'phone-text' | 'tablet' | 'clock' | 'rover' | 'space';
+  | 'breath' | 'grid' | 'jobs' | 'phone-text' | 'tablet' | 'clock' | 'rover' | 'space'
+  | 'trackpad' | 'cooldown' | 'gesture';
 
 export interface Branch {
   id: string;
@@ -90,8 +91,8 @@ export const branches: Branch[] = [
     blurb: 'Calm, personal software for money, focus and attention.' },
   { id: 'learn', name: 'Learning & Careers', short: 'Learn', kind: 'software',
     blurb: 'Study and career tools built for clarity, not engagement.' },
-  { id: 'launchers', name: 'Launchers', short: 'Launchers', kind: 'software',
-    blurb: 'Home screens that give you fewer ways to get distracted.' },
+  { id: 'launchers', name: 'Screens & Control', short: 'Screens', kind: 'software',
+    blurb: 'Quieter home screens, and new ways to use the screens and computers you already own.' },
   { id: 'space', name: 'Space & Simulation', short: 'Space', kind: 'research',
     blurb: 'Physics, orbits and long journeys, simulated honestly.' },
   { id: 'hardware', name: 'Hardware & DIY', short: 'Hardware', kind: 'hardware',
@@ -133,9 +134,9 @@ export const products: Product[] = [
     description:
       'YorMenu runs the whole dinner: the table floor, a waiter app, kitchen order tickets with thermal printing, a billing counter, a cleaning crew view, and a QR menu where guests browse, order or call a server. Many restaurants run on one server, and none can see another\'s data.',
     icon: '/images/yormenu-icon.png', accent: '#c2410c',
-    platforms: ['Web', 'Android', 'Windows', 'macOS'],
+    platforms: ['Web', 'Android', 'Windows', 'macOS', 'Linux'],
     highlights: ['Kitchen order tickets with printing', 'Live billing counter with GST and split payments', 'QR menu for guests', 'Multi-restaurant, fully isolated data'],
-    links: { open: 'https://yormenu.poelys.com/' },
+    links: { open: 'https://yormenu.poelys.com/', download: `${GH}/YorMenu/releases/latest` },
     preview: 'restaurant', youtube: '',
   },
   {
@@ -146,7 +147,7 @@ export const products: Product[] = [
       'One account for your whole money life: expenses, income, bills, budgets, savings goals, debts with people, trip splits and a monthly report, in any currency. Live sync, app lock across devices, backups in your own Google Drive, and reminders that arrive.',
     icon: '/images/expense-tracker-icon.png', accent: '#0f766e',
     platforms: ['Web', 'Android', 'Windows', 'macOS', 'Linux'],
-    highlights: ['Budgets that pace your month', 'Trip splits and debts with people', 'Backups to your own Google Drive', 'Free and open source'],
+    highlights: ['Budgets that pace your month', 'Shared budgets, trip splits and debts with people', 'Backups to your own Google Drive', 'Free and open source'],
     links: { open: 'https://expensetracker-in.web.app/', site: 'https://thrishankkuntimaddi.github.io/ExpenseTracker/', source: `${GH}/ExpenseTracker`, download: `${GH}/ExpenseTracker/releases/latest`, privacy: 'https://thrishankkuntimaddi.github.io/ExpenseTracker/privacy.html' },
     embed: 'https://thrishankkuntimaddi.github.io/ExpenseTracker/',
     preview: 'ledger', openSource: true, youtube: '',
@@ -160,7 +161,7 @@ export const products: Product[] = [
     icon: '/images/meditation-icon.png', accent: '#4f6d5a',
     platforms: ['Web', 'Android', 'Windows', 'macOS', 'Linux'],
     highlights: ['Guided box, 4-7-8 and coherent breathing', 'Silences your other devices', 'Hold-to-end, eyes-closed mode', 'Reminders that adapt, never nag'],
-    links: { open: 'https://thrishankkuntimaddi.github.io/Meditation/', download: `${GH}/Meditation/releases/latest`, privacy: 'https://thrishankkuntimaddi.github.io/Meditation/privacy.html', terms: 'https://thrishankkuntimaddi.github.io/Meditation/terms.html' },
+    links: { open: 'https://thrishankkuntimaddi.github.io/Meditation/', download: `${GH}/Meditation/releases/latest` },
     embed: 'https://thrishankkuntimaddi.github.io/Meditation/',
     preview: 'breath', youtube: '',
   },
@@ -172,10 +173,10 @@ export const products: Product[] = [
       'ClearMyMind is a focused mental offloading tool. Open it, type a name, press Enter. Sheets, groups, bags, colour tags and snapshots are there when you need more, and when you are done you can literally blast it all away.',
     icon: '/images/clearmymind-icon.png', accent: '#7c3aed',
     platforms: ['Web'],
-    highlights: ['Type, press Enter, done', 'Sheets, groups and colour tags', 'Cloud sync', 'Open source, MIT licensed'],
+    highlights: ['Type, press Enter, done', 'Sheets, groups and colour tags', 'Cloud sync', 'Installs as an app, opens offline'],
     links: { open: 'https://thrishankkuntimaddi.github.io/clearmyMind/', source: `${GH}/clearmyMind` },
     embed: 'https://thrishankkuntimaddi.github.io/clearmyMind/',
-    preview: 'grid', openSource: true, youtube: '',
+    preview: 'grid', youtube: '',
   },
   {
     id: 'learnvianotes', name: 'LearnViaNotes', branch: 'learn', status: 'live', order: 7, featured: true, year: 2025,
@@ -210,7 +211,7 @@ export const products: Product[] = [
     icon: '/images/nolauncher-icon.svg', accent: '#111111',
     platforms: ['Android'],
     highlights: ['Seven names on black', 'Per-app daily time limits', 'One 15-minute extension a day', 'Who is waiting, never what they said'],
-    links: { site: 'https://thrishankkuntimaddi.github.io/nolauncher/', privacy: 'https://thrishankkuntimaddi.github.io/nolauncher/privacy.html', terms: 'https://thrishankkuntimaddi.github.io/nolauncher/terms.html' },
+    links: { site: 'https://thrishankkuntimaddi.github.io/nolauncher/', download: `${GH}/nolauncher/releases/latest`, privacy: 'https://thrishankkuntimaddi.github.io/nolauncher/privacy.html', terms: 'https://thrishankkuntimaddi.github.io/nolauncher/terms.html' },
     preview: 'phone-text', youtube: '',
   },
   {
@@ -222,7 +223,7 @@ export const products: Product[] = [
     icon: '/images/slate-icon.svg', accent: '#2563eb',
     platforms: ['Android tablets'],
     highlights: ['Widget stacks that rotate on their own', 'Smart category folders', 'App Library and dock', 'Full-screen gestures on HyperOS'],
-    links: { site: 'https://thrishankkuntimaddi.github.io/slatelauncher/', privacy: 'https://thrishankkuntimaddi.github.io/slatelauncher/privacy.html', terms: 'https://thrishankkuntimaddi.github.io/slatelauncher/terms.html' },
+    links: { site: 'https://thrishankkuntimaddi.github.io/slatelauncher/', download: `${GH}/slatelauncher/releases/latest`, privacy: 'https://thrishankkuntimaddi.github.io/slatelauncher/privacy.html', terms: 'https://thrishankkuntimaddi.github.io/slatelauncher/terms.html' },
     embed: 'https://thrishankkuntimaddi.github.io/slatelauncher/',
     preview: 'tablet', youtube: '',
   },
@@ -239,7 +240,7 @@ export const products: Product[] = [
     preview: 'orbit', youtube: '',
   },
   {
-    id: 'interstellar', name: 'Interstellar Endurance', branch: 'space', status: 'soon', order: 12, year: 2026,
+    id: 'interstellar', name: 'Interstellar Endurance', branch: 'space', status: 'live', order: 12, year: 2026,
     tagline: 'Earth to Gargantua in fifteen minutes.',
     summary: 'A real-time journey and flight game in Three.js, with TARS as your copilot.',
     description:
@@ -247,20 +248,20 @@ export const products: Product[] = [
     icon: '/images/interstellar-icon.svg', accent: '#d6a55a',
     platforms: ['Web'],
     highlights: ['Every scene is a function of the music', 'Playable Saturn V ascent', 'TARS copilot with voice commands', 'Custom GLSL black hole'],
-    links: {},
+    links: { open: 'https://thrishankkuntimaddi.github.io/interstellar/' },
     preview: 'space', youtube: '',
   },
   {
-    id: 'ms-minutes', name: 'Ms. Minutes', branch: 'hardware', status: 'dev', order: 13, featured: true, year: 2026,
+    id: 'ms-minutes', name: 'Ms. Minutes', branch: 'hardware', status: 'concept', order: 13, featured: true, year: 2026,
     tagline: 'One brain. Many bodies.',
     summary: 'A persistent AI companion that lives in a tiny retro clock on your desk.',
     description:
-      'Ms. Minutes is an AI companion that talks naturally and inhabits many bodies, starting with a small retro clock on the desk. Her brain runs on a local model or Claude; the firmware, the brain and the face are all open source.',
+      'Ms. Minutes is an AI companion that talks naturally and inhabits many bodies, starting with a small retro clock on the desk. Her brain runs on a local model or Claude, and one brain drives every body.',
     icon: '/images/ms-minutes-icon.svg', accent: '#b45309',
     platforms: ['Desk clock', 'Web', 'Windows', 'macOS', 'Linux'],
-    highlights: ['Runs on a local model', 'Retro clock body, more to come', 'Remembers you across bodies', 'Open source, MIT licensed'],
-    links: { source: `${GH}/MsMinutes` },
-    preview: 'clock', openSource: true, youtube: '',
+    highlights: ['Runs on a local model', 'Retro clock body, more to come', 'Remembers you across bodies', 'Notices, and mostly stays quiet'],
+    links: {},
+    preview: 'clock', youtube: '',
   },
   {
     id: 'rc-rovers', name: 'RC Crawlers', branch: 'hardware', status: 'dev', order: 14, year: 2026,
@@ -273,6 +274,30 @@ export const products: Product[] = [
     highlights: ['Mark 1: ESP32 rock crawler over Wi-Fi', 'Mark 2: live FPV camera', 'Mark 4: on-board AI driving', 'Mark 5: LiDAR and SLAM'],
     links: { source: `${GH}/my-rovers`, download: `${GH}/my-rovers/releases/latest/download/RC-Rovers.apk` },
     preview: 'rover', openSource: true, youtube: '',
+  },
+  {
+    id: 'trackpad', name: 'Trackpad', branch: 'launchers', status: 'live', order: 15, featured: true, year: 2026,
+    tagline: 'Your phone is a trackpad.',
+    summary: 'Turns an Android phone or tablet into a Bluetooth trackpad and keyboard for any computer.',
+    description:
+      'Trackpad pairs over standard Bluetooth as a mouse and keyboard, so there is nothing to install on the computer. It works out which system it is connected to (Mac, Windows, Linux, iPad, Chromebook) and uses that system\'s own gestures, with two-hand gestures and a full on-screen keyboard.',
+    icon: '/images/trackpad-icon.png', accent: '#2563eb',
+    platforms: ['Android'],
+    highlights: ['Nothing to install on the computer', 'Each system\'s own multi-finger gestures', 'Full on-screen keyboard', 'Scrolling with momentum, clicks without delay'],
+    links: { site: 'https://thrishankkuntimaddi.github.io/trackpad/', download: `${GH}/trackpad/releases/latest`, source: `${GH}/trackpad`, privacy: 'https://thrishankkuntimaddi.github.io/trackpad/privacy.html', terms: 'https://thrishankkuntimaddi.github.io/trackpad/terms.html' },
+    preview: 'trackpad', youtube: '',
+  },
+  {
+    id: 'email-cooldown', name: 'Email Cooldown', branch: 'work', status: 'live', order: 16, year: 2026,
+    tagline: 'Know which address is ready.',
+    summary: 'Tracks send cooldowns across your email accounts, live on every device.',
+    description:
+      'For people who run several email accounts with send limits. Email Cooldown shows which addresses are ready, counts down the ones that are not, and suggests which to use next. Mark one as in use and every device knows at once.',
+    icon: '/images/email-cooldown-icon.png', accent: '#0f766e',
+    platforms: ['Web', 'Android', 'Windows', 'macOS', 'Linux'],
+    highlights: ['Live countdown for every address', 'Suggests the longest-rested one', 'Syncs instantly, works offline', 'Paste a list in, back it up as JSON'],
+    links: { open: 'https://thrishankkuntimaddi.github.io/Email-Queue-Tracker-App/', download: `${GH}/Email-Queue-Tracker-App/releases/latest`, source: `${GH}/Email-Queue-Tracker-App` },
+    preview: 'cooldown', youtube: '',
   },
 ];
 
