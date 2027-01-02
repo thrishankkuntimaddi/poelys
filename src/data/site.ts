@@ -47,12 +47,12 @@ export interface Post { slug: string; title: string; date: string; tag: string; 
 export const posts: Post[] = [
   {
     slug: 'android-tablet-as-a-mac-screen', title: 'An Android tablet as a wireless Mac screen', date: '2027-01-02', tag: 'Guide',
-    excerpt: 'How we extended a MacBook onto an Android tablet over Wi-Fi, using three existing apps.',
+    excerpt: 'We built a small Mac app that turns an Android tablet into an extra screen over Wi-Fi.',
     body: [
       'Sidecar turns an iPad into a second Mac screen. It does nothing for an Android tablet, and we had one sitting on the desk next to a MacBook and a monitor.',
-      'Three apps solve it together. BetterDisplay creates a virtual screen on the Mac, Sunshine streams that screen over Wi-Fi, and Moonlight shows it on the tablet. macOS treats the tablet as one more monitor, so windows drag straight onto it.',
-      'We did not write any of these apps, and we use them unmodified. BetterDisplay is made by waydabber, Sunshine by LizardByte and its contributors, and Moonlight by the Moonlight project and its contributors. The guide credits each one, with its license.',
-      'The full guide covers the setup step by step, the problems we hit and how we fixed them.',
+      'So we wrote Tablet Screen, a menu bar app with one switch. It creates an extra screen on the Mac, and macOS treats that screen like any other monitor, so windows drag straight onto it. There is no cable, no trial and no subscription.',
+      'The streaming is not ours. Sunshine, by LizardByte and its contributors, sends the picture. Moonlight, by the Moonlight project and its contributors, shows it on the tablet. Both are open source, and we use them unmodified. BetterDisplay, by waydabber, did the job before our app existed, and it is still a good choice if you need more.',
+      'Tablet Screen is open source under the MIT license. It relies on an undocumented part of macOS, so an update could break it, and we have tested it on one Mac and one tablet so far. The full guide has the code, the setup step by step, and the problems we hit.',
     ],
     link: { label: 'Read the full guide', url: 'https://thrishankkuntimaddi.github.io/screencast-to-tablet/' },
   },
