@@ -42,9 +42,20 @@ export const roles: Role[] = [
     summary: 'Someone who designs in code and cares how a button feels when you press it.', open: false },
 ];
 
-export interface Post { slug: string; title: string; date: string; tag: string; excerpt: string; body: string[] }
+export interface Post { slug: string; title: string; date: string; tag: string; excerpt: string; body: string[]; link?: { label: string; url: string } }
 
 export const posts: Post[] = [
+  {
+    slug: 'android-tablet-as-a-mac-screen', title: 'An Android tablet as a wireless Mac screen', date: '2027-01-02', tag: 'Guide',
+    excerpt: 'How we extended a MacBook onto an Android tablet over Wi-Fi, using three existing apps.',
+    body: [
+      'Sidecar turns an iPad into a second Mac screen. It does nothing for an Android tablet, and we had one sitting on the desk next to a MacBook and a monitor.',
+      'Three apps solve it together. BetterDisplay creates a virtual screen on the Mac, Sunshine streams that screen over Wi-Fi, and Moonlight shows it on the tablet. macOS treats the tablet as one more monitor, so windows drag straight onto it.',
+      'We did not write any of these apps, and we use them unmodified. BetterDisplay is made by waydabber, Sunshine by LizardByte and its contributors, and Moonlight by the Moonlight project and its contributors. The guide credits each one, with its license.',
+      'The full guide covers the setup step by step, the problems we hit and how we fixed them.',
+    ],
+    link: { label: 'Read the full guide', url: 'https://thrishankkuntimaddi.github.io/screencast-to-tablet/' },
+  },
   {
     slug: 'a-studio-shaped-like-a-tree', title: 'A studio shaped like a tree', date: '2026-11-24', tag: 'Studio',
     excerpt: 'Why Poelys is one trunk with many branches, and why some branches are still bare.',

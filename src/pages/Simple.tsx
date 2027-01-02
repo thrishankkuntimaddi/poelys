@@ -5,7 +5,7 @@ import { Notice, PageHead, ProductMark, SecHead, StatusTag } from '../components
 import { Tree } from '../components/Tree';
 import { STATUS_LABEL } from '../data/products';
 import { apiPlans, LEGAL, SITE, type LegalKey } from '../data/site';
-import { hostOf, useSite } from '../lib/site';
+import { hostOf, safeUrl, useSite } from '../lib/site';
 import { Link } from '../lib/router';
 import { usePath } from '../lib/route';
 import { track } from '../lib/track';
@@ -152,6 +152,7 @@ export function Post({ slug }: { slug: string }) {
   const { posts } = useSite();
   const p = posts.find((x) => x.slug === slug);
   if (!p) return <NotFound />;
+  const url = safeUrl(p.link?.url);
   return (
     <article className="article">
       <div className="wrap wrap--text">
@@ -159,7 +160,9 @@ export function Post({ slug }: { slug: string }) {
         <p className="t-mono article__meta">{p.date} · {p.tag}</p>
         <h1 className="t-h1">{p.title}</h1>
         <p className="t-lede">{p.excerpt}</p>
-        <div className="article__body">{p.body.map((para, i) => <p key={i}>{para}</p>)}</div>
+        <div className="article__body">{p.body.map((para, i) => <p key={i}>{para}</p>)}
+          {p.link && url && <p><a className="link-arrow" href={url} target="_blank" rel="noopener noreferrer">{p.link.label} <Arrow /></a></p>}
+        </div>
       </div>
     </article>
   );

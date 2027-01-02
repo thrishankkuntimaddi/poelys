@@ -68,6 +68,10 @@ describe('catalogue', () => {
       if (p.icon) expect(existsSync(`public${p.icon}`), p.icon).toBe(true);
     }
   });
+  it('has unique journal addresses and valid post links', () => {
+    expect(new Set(posts.map((p) => p.slug)).size).toBe(posts.length);
+    for (const p of posts) if (p.link) expect(safeUrl(p.link.url), p.slug).toBe(p.link.url);
+  });
   it('builds from an empty config', () => {
     expect(buildSite({}, true).visible).toHaveLength(products.length);
   });
